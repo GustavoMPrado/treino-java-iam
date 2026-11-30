@@ -41,6 +41,11 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.7.3
     container_name: treino-java-iam-keycloak
+    extra_hosts:
+      - "dc1.ad.treino.test:192.168.56.101"
+    volumes:
+      - ./certs/samba-ca.pem:/opt/keycloak/conf/truststores/samba-ca.pem:ro
+
 
     environment:
       KC_DB: postgres
