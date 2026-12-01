@@ -14,9 +14,6 @@ import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 
 import java.util.List;
 
-// Configuração central de segurança da aplicação.
-// Valida se o JWT comprova a autenticação por senha e OTP realizada pelo Keycloak.
-
 @Configuration
 public class SecurityConfig {
 
@@ -51,6 +48,13 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        )
+                        .permitAll()
+
                         .requestMatchers(HttpMethod.GET, "/usuarios/me")
                         .authenticated()
 
