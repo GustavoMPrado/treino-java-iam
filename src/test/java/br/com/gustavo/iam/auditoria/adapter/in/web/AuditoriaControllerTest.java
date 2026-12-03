@@ -3,6 +3,11 @@ package br.com.gustavo.iam.auditoria.adapter.in.web;
 import br.com.gustavo.iam.auditoria.application.AuditoriaService;
 import br.com.gustavo.iam.auditoria.domain.TentativaAcesso;
 import br.com.gustavo.iam.identidade.domain.Permissao;
+import br.com.gustavo.iam.identidade.application.port.in.UsuarioAutenticadoUseCase;
+import br.com.gustavo.iam.identidade.domain.Role;
+import br.com.gustavo.iam.identidade.domain.StatusUsuario;
+import br.com.gustavo.iam.identidade.domain.Usuario;
+import org.junit.jupiter.api.BeforeEach;
 import br.com.gustavo.iam.shared.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +49,21 @@ class AuditoriaControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private UsuarioAutenticadoUseCase usuarioAutenticadoUseCase;
+
+    @BeforeEach
+    void setUp() {
+        Usuario gestor = new Usuario(
+                "Maria",
+                "maria@email.com",
+                Role.GESTOR,
+                StatusUsuario.ATIVO);
+
+        when(usuarioAutenticadoUseCase.resolverUsuarioAutenticado())
+                .thenReturn(gestor);
+    }
 
     @Test
     void deveListarTentativasDeAcesso() throws Exception {

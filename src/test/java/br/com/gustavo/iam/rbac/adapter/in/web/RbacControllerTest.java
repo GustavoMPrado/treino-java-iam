@@ -1,6 +1,11 @@
 package br.com.gustavo.iam.rbac.adapter.in.web;
 
+import br.com.gustavo.iam.identidade.application.port.in.UsuarioAutenticadoUseCase;
+import br.com.gustavo.iam.identidade.domain.Role;
+import br.com.gustavo.iam.identidade.domain.StatusUsuario;
+import br.com.gustavo.iam.identidade.domain.Usuario;
 import br.com.gustavo.iam.shared.security.SecurityConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -12,13 +17,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Testes da camada web do controller de RBAC.
-// A SecurityConfig real é carregada para validar o comportamento HTTP com segurança.
 @WebMvcTest(RbacController.class)
 @Import(SecurityConfig.class)
 class RbacControllerTest {
@@ -28,6 +32,21 @@ class RbacControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private UsuarioAutenticadoUseCase usuarioAutenticadoUseCase;
+
+    @BeforeEach
+    void setUp() {
+        Usuario gestor = new Usuario(
+                "Maria",
+                "maria@email.com",
+                Role.GESTOR,
+                StatusUsuario.ATIVO);
+
+        when(usuarioAutenticadoUseCase.resolverUsuarioAutenticado())
+                .thenReturn(gestor);
+    }
 
     @Test
     void deveListarRoles() throws Exception {

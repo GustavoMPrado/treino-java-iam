@@ -348,4 +348,45 @@ class UsuarioControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(statusEsperado.name()));
     }
+
+    @ParameterizedTest
+    @CsvSource({"BLOQUEADO", "PENDENTE"})
+    void deveNegarAcessoAdministrativoQuandoUsuarioNaoEstiverAtivo(
+            StatusUsuario statusUsuario) throws Exception {
+
+        Usuario admin = new Usuario(
+                "Administrador",
+                "admin@email.com",
+                Role.ADMIN,
+                statusUsuario);
+
+        when(usuarioAutenticadoUseCase.resolverUsuarioAutenticado())
+                .thenReturn(admin);
+
+        mockMvc.perform(get("/usuarios")
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BLOQUEADO", "PENDENTE"})
+    void devePermitirConsultaDoProprioPerfilQuandoUsuarioNaoEstiverAtivo(
+            StatusUsuario statusUsuario) throws Exception {
+
+        Usuario usuario = new Usuario(
+                "João",
+                "joao@email.com",
+                Role.USER,
+                statusUsuario);
+
+        when(usuarioAutenticadoUseCase.resolverUsuarioAutenticado())
+                .thenReturn(usuario);
+
+        mockMvc.perform(get("/usuarios/me")
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ROLE_USER"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(statusUsuario.name()));
+    }
 }
